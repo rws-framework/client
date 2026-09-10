@@ -48,7 +48,8 @@ const RWSWebpackWrapper = async (appRoot, rwsFrontendConfig,  _packageDir) => {
     hotReload,
     hotReloadPort,
     loaderIgnoreExceptions,
-    extraNodeModules
+    extraNodeModules,
+    cleanBuildDir
   } = await getBuildConfig(rwsFrontendConfig, _packageDir);
  
   console.verboseLog = console.log;
@@ -65,7 +66,10 @@ const RWSWebpackWrapper = async (appRoot, rwsFrontendConfig,  _packageDir) => {
     timingStart('build config');
   }  
 
-  rwsPath.removeDirectory(outputDir, true);
+  if(cleanBuildDir){
+    rwsPath.removeDirectory(outputDir, true);
+  }
+
   buildInfo.start(executionDir, tsConfig, outputDir, isDev, publicDir, isParted, partedPrefix, partedDirUrlPrefix, devTools, rwsFrontendConfig.rwsPlugins);
 
 

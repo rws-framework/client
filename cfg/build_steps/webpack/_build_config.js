@@ -17,6 +17,8 @@ async function getBuildConfig(rwsFrontBuildConfig, _packageDir){
     const hotReload = BuildConfigurator.get('hotReload', rwsFrontBuildConfig.hotReload || false);
     const hotReloadPort = BuildConfigurator.get('hotReloadtPort', rwsFrontBuildConfig.hotReloadPort || 1030);
 
+    const cleanBuildDir = BuildConfigurator.get('cleanBuildDir', rwsFrontBuildConfig.cleanBuildDir || true);
+
     const partedPrefix = BuildConfigurator.get('partedPrefix', rwsFrontBuildConfig.partedPrefix);
     const partedDirUrlPrefix = BuildConfigurator.get('partedDirUrlPrefix', rwsFrontBuildConfig.partedDirUrlPrefix);
 
@@ -80,7 +82,8 @@ async function getBuildConfig(rwsFrontBuildConfig, _packageDir){
         hotReload,
         hotReloadPort,
         loaderIgnoreExceptions,
-        extraNodeModules
+        extraNodeModules,
+        cleanBuildDir
     }
 }
 
