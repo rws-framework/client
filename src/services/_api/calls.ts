@@ -114,6 +114,26 @@ export const calls = {
             throw error;
         }
     },
+    async patch<T, P extends object = object>(
+        this: ApiServiceInstance,
+        url: string,
+        payload: P,
+        options: IAPIOptions = {}
+    ): Promise<T> {
+        try {
+            const response = await fetch(url, {
+                method: 'PATCH',
+                headers: calls.getHeaders(this, options.headers),
+                body: JSON.stringify(payload),
+            });
+            calls.handleUnauthorized(response);
+            const data: T = await response.json();
+            return data;
+        } catch (error) {
+            console.error('PUT request failed:', error);
+            throw error;
+        }
+    },
 
     async delete<T>(this: ApiServiceInstance, url: string, options: IAPIOptions = {}): Promise<T> {
         try {
