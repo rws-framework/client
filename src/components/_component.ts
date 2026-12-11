@@ -63,6 +63,54 @@ abstract class RWSViewComponent extends FoundationElement implements IRWSViewCom
     static FORCE_INJECT_MODE_PER_LINK?: Record<string, CSSInjectMode> = {};
     static FORCE_PRELOADED_STYLES?: string[] = [];
 
+    /**
+     * Register CSS text to be automatically injected into this component and all its child components.
+     * This is useful for component-specific styles that should be available without loading from a file.
+     * 
+     * @param cssText - The raw CSS text to inject
+     * @param styleName - A unique identifier for this CSS (used for caching)
+     */
+    static registerInlineCSS(cssText: string, styleName: string): void {
+        console.log('adding inline CSS for', (this as any).definition?.name, 'with styleName:', styleName);
+        if (!this._inlineCSSRegistry) {
+            this._inlineCSSRegistry = new Map<string, string>();
+        }
+        this._inlineCSSRegistry.set(styleName, cssText);
+        
+        // Also add to FORCE_PRELOADED_STYLES so it gets injected automatically
+        const preloaded = this.FORCE_PRELOADED_STYLES ?? [];
+        if (!preloaded.includes(styleName)) {
+            this.FORCE_PRELOADED_STYLES = [...preloaded, styleName];
+        }
+        
+        // Preload the CSS text into the injection manager cache
+        CSSInjectionManager.preloadCSSText(cssText, styleName);
+    }
+
+    /**
+     * Get the inline CSS registry for this component class
+     */
+    static getInlineCSSRegistry(): Map<string, string> | undefined {
+        return this._inlineCSSRegistry;
+    }
+
+    /**
+     * Check if a specific inline CSS is registered
+     */
+    static hasInlineCSS(styleName: string): boolean {
+        return this._inlineCSSRegistry?.has(styleName) ?? false;
+    }
+
+    /**
+     * Get registered inline CSS text by name
+     */
+    static getInlineCSS(styleName: string): string | undefined {
+        return this._inlineCSSRegistry?.get(styleName);
+    }
+
+    // Private static property to store inline CSS per component class
+    private static _inlineCSSRegistry?: Map<string, string>;
+
     static _EVENTS = {
         component_define: 'rws:lifecycle:defineComponent',
         component_parted_load: 'rws:lifecycle:loadPartedComponents',
