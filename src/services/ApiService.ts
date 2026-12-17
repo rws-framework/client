@@ -52,6 +52,7 @@ class ApiService extends TheService {
     static _DEFAULT: boolean = true;
     public token?: string;
     public apiKey?: string;
+    public customTokenName?: string;
 
     private defaultUploadOptions: () => UploadFunctionOptions = () => ({
         headers: this.getAuthHeaders(),
@@ -66,7 +67,12 @@ class ApiService extends TheService {
     private getAuthHeaders(): Record<string, string> {
         const headers: Record<string, string> = {};
         if (this.token) {
-            headers['Authorization'] = `Bearer ${this.token}`;
+            if (this.customTokenName) {
+                headers['x-custom-token'] = this.token;
+                headers['x-custom-name'] = this.customTokenName;
+            } else {
+                headers['Authorization'] = `Bearer ${this.token}`;
+            }
         }
         if (this.apiKey) {
             headers['x-api-key'] = this.apiKey;
@@ -76,10 +82,20 @@ class ApiService extends TheService {
 
     public setToken(token: string) {
         this.token = token;
+        this.apiKey = null;
+        this.customTokenName = null;
     }
 
     public setApiKey(apiKey: string) {
         this.apiKey = apiKey;
+        this.token = null;
+        this.customTokenName = null;
+    }
+
+    public setCustomToken(token: string, customName: string) {
+        this.token = token;
+        this.apiKey = null;
+        this.customTokenName = customName;
     }
 
     public async isGetTargetReachable(url: string, options: IAPIOptions = {}): Promise<boolean> {

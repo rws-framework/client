@@ -24,7 +24,12 @@ export const calls = {
         }
 
         if (service.token) {
-            this.addHeader(headers, 'Authorization', `Bearer ${service.token}`);
+            if (service.customTokenName) {
+                this.addHeader(headers, 'x-custom-token', service.token);
+                this.addHeader(headers, 'x-custom-name', service.customTokenName);
+            } else {
+                this.addHeader(headers, 'Authorization', `Bearer ${service.token}`);
+            }
         }
 
          if (service.apiKey) {

@@ -67,6 +67,8 @@ class ServiceWorkerService extends RWSService {
                     existingReg.waiting.postMessage({ command: 'SKIP_WAITING' });
                 }
 
+                console.log(`[SW] registerServiceWorker: registering SW from ${options?.fileName || '/service_worker.js'} with scope ${options?.scope || '/'}`);
+
                 navigator.serviceWorker.register(
                     options?.fileName || '/service_worker.js',
                     { scope: options?.scope || '/' }
